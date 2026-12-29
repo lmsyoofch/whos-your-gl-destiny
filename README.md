@@ -1,8 +1,8 @@
 # Who’s Your GL Destiny? • Tung Shing 2027
 
-Release 4.1 • @hcfoo on X
+Release 4.2 • @hcfoo on X
 
-Share appears below the matches and daily guidance. It scrolls with the page.
+Share appears below the matches and alongside the link to the guide. The compact footer retains the analytics notice when enabled. It scrolls with the page.
 
 ## Publish
 
