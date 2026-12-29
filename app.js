@@ -1,10 +1,17 @@
 const branches='子丑寅卯辰巳午未申酉戌亥',ms=86400000
 let sign=-1
-function lunar(t){const [s,y,m]=months.findLast(a=>a[0]<=t);return {y,m,d:t-s+1,z:(y-4)%12}}
+function lunar(t){
+ let lo=0,hi=months.length
+ while(lo+1<hi){const mid=(lo+hi)>>1;if(months[mid][0]<=t)lo=mid;else hi=mid}
+ const [s,y,m]=months[lo];return {y,m,d:t-s+1,z:(y-4)%12}}
 function fmt(t){return new Date(t*ms).toLocaleDateString(locale,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}
 function cn({m,d}){return (m<0?'閏':'')+'正二三四五六七八九十冬臘'[Math.abs(m)-1]+'月'+(d===10?'初十':d===30?'三十':d===20?'二十':['初','十','廿'][Math.floor(d/10)]+'十一二三四五六七八九'[d%10])}
 function matches(a){return months.flatMap(([s,y,m],i)=>{let t=s+a.d-1;return m===a.m&&t<months[i+1]?.[0]&&new Date(t*ms).getUTCFullYear()===2027?[fmt(t)]:[]})}
-function step(n){$('pick').valueAsNumber+=n*ms;leaf()}
+function step(n){
+ const p=$('pick')
+ if(!p.value||!p.validity.valid){showToday();return}
+ p.valueAsNumber=Math.max(Date.parse(p.min),Math.min(Date.parse(p.max),p.valueAsNumber+n*ms));leaf()
+}
 function localDay(now=new Date()){
   return Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/ms
 }
@@ -29,8 +36,9 @@ function desc(a){
  const c=cn(a).replace('閏','闰').replace('臘','腊')
  return lang===2?c:cn(a)+' · '+(a.m<0?ui.leap:ui.m)+' '+Math.abs(a.m)+' · '+ui.d+' '+a.d
 }
-function cards(lines){return '<div class="paper readings">'+lines.map((v,i)=>'<article><h3><span class="mark">'+(lang===2?'爱业学安福':'愛業學安福')[i]+'</span>'+topics[i]+'</h3><p>'+v+'</p></article>').join('')+'</div>'}
+function cards(lines,annualSign=-1){return '<div class="paper readings">'+lines.map((v,i)=>'<article><h3><span class="mark">'+(lang===2?'爱业学安福':'愛業學安福')[i]+'</span>'+topics[i]+'</h3>'+(i===4&&annualSign>=0?'<div class="fanRole">'+roleName(annualSign)+'</div>':'')+'<p>'+v+'</p>'+(i===4&&annualSign>=0?'<small>'+ui.roleNote+'</small>':'')+'</article>').join('')+'</div>'}
 function reveal(z,a,t,scroll=true){
+ if(!Number.isFinite(t)){$('finder').reset();$('note').textContent=ui.private}
  profile=Number.isFinite(t)?almanac(t):null;sign=z;leaf()
  Array.from($('zoo').children).forEach((b,k)=>b.setAttribute('aria-pressed',k===z))
  const [title,...advice]=annual(z),r=$('result'),e=profile?.year.element
@@ -42,7 +50,7 @@ function reveal(z,a,t,scroll=true){
  ${matchPanel(z)}
  <div class="line" id="outlook"><div class="tag">${ui.outlook}</div><h2>${title}</h2>
  <a target="_blank" rel="noopener" href="${sourceFor(z)}">${themes[z]}</a><small>${ui.source}</small>
- <p class="tokens">${ui.window} · <strong>${lucky(z)}</strong><br>${ui.month} · ${names[(13-z)%12]} · ${ui.six}</p>${cards(advice)}
+ <p class="tokens">${ui.window} · <strong>${lucky(z)}</strong><br>${ui.month} · ${names[(13-z)%12]} · ${ui.six}</p>${cards(advice,z)}${fanMonths(z)}
  <small>${ui.disclaimer}</small><button class="btn" onclick="go('day')">${ui.day} ↓</button></div>`
  $('lookup').oninput=filterPairs;filterPairs();r.hidden=false
  if(scroll){r.focus({preventScroll:true});go('result')}
@@ -52,7 +60,7 @@ function leaf(){
  $('today').disabled=t===localDay()
  $('prev').disabled=!Number.isFinite(t)||t<=Date.parse($('pick').min)/ms
  $('next').disabled=!Number.isFinite(t)||t>=Date.parse($('pick').max)/ms
- if(!$('pick').validity.valid||!Number.isFinite(t)){$('leaf').textContent=ui.invalid;return}
+ if(!$('pick').validity.valid||!Number.isFinite(t)){ $('today').disabled=false;$('leaf').textContent=ui.invalid;return}
  const {a,day,branch,officer,term,edge}=almanac(t)
  const tie=sign<0?'':day.animal===(13-sign)%12?ui.six:day.animal===sign?ui.same:day.animal%4===sign%4?ui.three:''
  $('leaf').innerHTML=`<h2>${fmt(t)}</h2><p>${desc(a)} · ${names[a.z]}${a.m===1&&a.d===1?' · '+ui.newyear:''}</p>
@@ -66,10 +74,11 @@ function resetResult(){
  profile=null;sign=-1;$('result').hidden=true;$('result').innerHTML=''
  for(const b of $('zoo').children)b.removeAttribute('aria-pressed');leaf()
 }
+$('finder').onchange=()=>{resetResult();$('note').textContent=ui.private}
 $('finder').onsubmit=e=>{
  e.preventDefault()
  const t=Date.UTC(+$('yy').value,$('mm').value-1,+$('dd').value)/ms
- if(!Number.isFinite(t)||new Date(t*ms).getUTCDate()!==+$('dd').value){resetResult();$('note').textContent=ui.invalid;return}
+ if(!$('yy').value||!$('mm').value||!$('dd').value||!Number.isFinite(t)||new Date(t*ms).getUTCDate()!==+$('dd').value){resetResult();$('note').textContent=ui.invalid;return}
  $('note').textContent=ui.private;const a=lunar(t);reveal(a.z,a,t)
 }
 $('clearBirth').onclick=()=>{$('finder').reset();resetResult();$('note').textContent=ui.private;$('dd').focus()}

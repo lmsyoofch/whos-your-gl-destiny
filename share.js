@@ -1,6 +1,10 @@
 function cardData(key,z,t){
  const zodiac=z<0?ui.all:animal(z,profile?.year.element),data={key,zodiac,title:zodiac,sub:ui.outlook,items:[]}
- if(key.startsWith('actress-')){
+ if(key==='summary'&&profile){
+  const {stars,best}=matchData(z),e=profile.year.element
+  data.sub=ui.summaryCard
+  data.items=[[ui.destiny,starName(stars[0])],[ui.featureCP,cpName(best[0])],[topics[4],roleName(z)],[ui.symbol,colour[e]+' · '+numbers[e]]]
+ }else if(key.startsWith('actress-')){
   const p=matchData(z).all[Number(key.slice(8))]
   data.sub=ui.compat
   data.items=[[ui.actress,starName(p)],[ui.zodiac,p.sign===null?ui.dispute:names[z]+' + '+names[p.sign]+' · '+(p.base===3?ui.six:p.base===2?ui.three:p.sign===z?ui.same:ui.other)],[ui.score,p.sign===null?ui.unknown:p.points+' / '+(maxScore()/2)+' · '+(profile?(p.link||elements[profile.year.element]+' + '+p.element):names[p.sign])]]
@@ -8,7 +12,7 @@ function cardData(key,z,t){
   const {best,stars,list,harmony}=matchData(z)
   data.sub=ui.compat
   if(key==='matches'){
-   data.items=[[ui.best+' · '+best[0].score+' / '+maxScore(),best.map(cpName).join('  ·  ')],[ui.top+' · '+stars[0].points,stars.map(starName).join('  ·  ')],[ui.six,names[z]+' + '+names[(13-z)%12]]]
+   data.items=[[ui.destiny+' · '+stars[0].points+'/'+(maxScore()/2),starName(stars[0])],[ui.runners,stars.slice(1).map(starName).join(' · ')],[ui.featureCP+' · '+best[0].score+'/'+maxScore(),cpName(best[0])]]
   }else{
    const cp=list.find(c=>c.name===key.slice(3))
    data.items=[[ui.cp,cpName(cp)+' · '+(cp.score<0?ui.unknown:cp.score+' / '+maxScore())],...cp.members.map(m=>[starName(m),m.sign===null?ui.dispute:animal(m.sign,elements.indexOf(m.element))+' · '+pointsText(m)])]
@@ -29,7 +33,12 @@ function cardData(key,z,t){
  const caption=items=>[data.title+' · '+data.sub,...items.map(([a,b])=>a+' · '+b),'Who’s Your GL Destiny? · Tung Shing 2027 · @hcfoo · X','#ThaiGL #ChineseZodiac'].join('\n\n')
  data.caption=caption(data.items)
  if(data.caption.length>270)data.caption=caption([data.items[data.items.length===5?4:0]])
+ if(data.caption.length>270&&(key==='year'||key==='year-4')){
+  const luck=annual(z)[5]
+  data.caption=luck+'\n\n#ThaiGL · @hcfoo'
+ }
  if(data.caption.length>275)data.caption=caption([])
+ if(key==='summary')data.caption=[data.title+' · 2027',...data.items.map(row=>row[1]),'https://whos-your-gl-destiny.vercel.app','@hcfoo #ThaiGL'].join('\n')
  return data
 }
 function drawCard(canvas,d,story,art){
@@ -88,7 +97,7 @@ function drawCard(canvas,d,story,art){
   y+=gap
  })
  fill(x,bottom-40,w,2,gold)
- text('GL  ·  '+ui.fun,x,bottom,story?26:22,gold,true,420)
+ text(d.key==='summary'?'whos-your-gl-destiny.vercel.app':'GL  ·  '+ui.fun,x,bottom,story?26:22,gold,true,545)
  c.textAlign='right';text('@hcfoo · X',x+w,bottom,story?30:24,red,true,360);c.textAlign='left'
  return {size,gap}
 }
@@ -97,7 +106,7 @@ function initShare(){
  let data,story=false,file,version=0
  async function render(){
   const v=++version,canvas=document.createElement('canvas'),art=document.querySelector('.hero img')
-  status.textContent='';file=null
+  preview.removeAttribute('src');preview.alt='';$('captionText').value=data.caption;status.textContent='';file=null
   $('nativeShare').disabled=true;$('saveImage').removeAttribute('href')
   $('squareMode').setAttribute('aria-pressed',!story);$('storyMode').setAttribute('aria-pressed',story)
   if(document.fonts){
@@ -121,10 +130,10 @@ function initShare(){
   const k=type.value
   subject.hidden=!['actress','cp'].includes(k)
   if(!subject.hidden){
-   const {all,list,harmony}=matchData(sign)
+   const {all,list,stars}=matchData(sign)
    const options=k==='cp'?list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>new Option(cpName(c),'cp-'+c.name)):all.slice().sort((a,b)=>starName(a).localeCompare(starName(b))).map(p=>new Option(starName(p),'actress-'+p.id))
    subject.replaceChildren(...options)
-   subject.value=k==='cp'?'cp-'+list[0].name:'actress-'+harmony[0].id
+   subject.value=k==='cp'?'cp-'+list[0].name:'actress-'+stars[0].id
    subject.setAttribute('aria-label',ui[k])
   }
   update()
@@ -138,6 +147,7 @@ function initShare(){
   const choices=[]
   const add=(k,v)=>choices.push(new Option(v,k))
   if(sign>=0){
+   if(profile)add('summary',ui.summaryCard)
    for(const k of ['matches','actress','cp','zodiac','year'])add(k,k==='matches'?ui.compat:k==='year'?ui.outlook:ui[k])
    topics.forEach((v,i)=>add('year-'+i,'2027 · '+v))
   }
@@ -147,17 +157,22 @@ function initShare(){
   if(!choices.length){$('pick').focus();return}
   type.replaceChildren(...choices)
   if($('day').getBoundingClientRect().top<innerHeight*.48&&choices.some(o=>o.value==='day'))type.value='day'
-  else if(sign>=0&&$('outlook').getBoundingClientRect().top<innerHeight*.48)type.value='year'
-  choose();modal.showModal();modal.scrollTop=0
+  else if(!profile&&sign>=0&&$('outlook').getBoundingClientRect().top<innerHeight*.48)type.value='year'
+  choose();modal.showModal();countGL('open');modal.scrollTop=0
  }
  $('squareMode').onclick=()=>{story=false;render()}
  $('storyMode').onclick=()=>{story=true;render()}
+ modal.onclose=()=>{
+  ++version;file=null;data=null;preview.removeAttribute('src');preview.alt=''
+  $('captionText').value='';$('saveImage').removeAttribute('href');$('saveImage').removeAttribute('download')
+ }
  $('exitShare').onclick=()=>modal.close()
  $('nativeShare').onclick=async()=>{
-  try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')status.textContent=ui.hold}
+  try{await navigator.share({files:[file]});countGL('share')}catch(e){if(e.name!=='AbortError')status.textContent=ui.hold}
  }
+ $('saveImage').onclick=()=>{if(file||$('saveImage').hasAttribute('href'))countGL('save')}
  $('copyText').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('captionText').value);status.textContent=ui.copied}
+  try{await navigator.clipboard.writeText($('captionText').value);status.textContent=ui.copied;countGL('copy')}
   catch{$('captionArea').open=true;$('captionText').select();status.textContent=ui.manual}
  }
 }
