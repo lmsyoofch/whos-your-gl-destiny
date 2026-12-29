@@ -143,7 +143,9 @@ function initShare(){
   $('captionArea').open=false;render()
  }
  type.onchange=choose;subject.onchange=update
- $('openShare').onclick=()=>{
+ $('openShare').onclick=()=>openCards(true)
+ $('result').addEventListener('click',e=>{if(e.target.closest('#resultShare'))openCards(false)})
+ function openCards(daily){
   const choices=[]
   const add=(k,v)=>choices.push(new Option(v,k))
   if(sign>=0){
@@ -156,8 +158,10 @@ function initShare(){
   }
   if(!choices.length){$('pick').focus();return}
   type.replaceChildren(...choices)
-  if($('day').getBoundingClientRect().top<innerHeight*.48&&choices.some(o=>o.value==='day'))type.value='day'
-  else if(!profile&&sign>=0&&$('outlook').getBoundingClientRect().top<innerHeight*.48)type.value='year'
+  if(daily){
+   if(!choices.some(o=>o.value==='day')){$('pick').focus();return}
+   type.value='day'
+  }
   choose();modal.showModal();countGL('open');modal.scrollTop=0
  }
  $('squareMode').onclick=()=>{story=false;render()}

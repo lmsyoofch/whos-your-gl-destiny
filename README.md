@@ -1,6 +1,8 @@
 # Who’s Your GL Destiny? • Tung Shing 2027
 
-Release 4.0 • @hcfoo on X
+Release 4.1 • @hcfoo on X
+
+Share appears below the matches and daily guidance. It scrolls with the page.
 
 ## Publish
 

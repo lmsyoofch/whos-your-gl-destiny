@@ -47,7 +47,7 @@ function reveal(z,a,t,scroll=true){
  <div class="birthgrid"><div><b>${ui.year} · ${profile.year.code}</b>${animal(z,e)}</div><div><b>${ui.month} · ${branches[profile.branch]}</b>${names[profile.branch]}</div><div><b>${ui.birth} · ${profile.day.code}</b>${animal(profile.day.animal,profile.day.element)}</div></div>
  <p class="tokens">${ui.symbol} · <strong>${colour[e]} · ${numbers[e]}</strong></p><small>${profile.edge?ui.edge:''} <a href="${guideURL('birth')}">${ui.method}</a></small>`:`<small>${ui.general}</small>`}
  <div class="jump"><button onclick="go('compatibility')">${ui.compat} ↓</button><button onclick="go('outlook')">${ui.outlook} ↓</button></div>
- ${matchPanel(z)}
+ ${matchPanel(z)}<button type="button" class="inlineShare" id="resultShare">${ui.share}</button>
  <div class="line" id="outlook"><div class="tag">${ui.outlook}</div><h2>${title}</h2>
  <a target="_blank" rel="noopener" href="${sourceFor(z)}">${themes[z]}</a><small>${ui.source}</small>
  <p class="tokens">${ui.window} · <strong>${lucky(z)}</strong><br>${ui.month} · ${names[(13-z)%12]} · ${ui.six}</p>${cards(advice,z)}${fanMonths(z)}
