@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Find your lunar birthday, discover your 2027 Fire Goat reading and compare 55 Thai GL pairings. An unofficial fan almanac by @hcfoo."><meta name="theme-color" content="#a82c1e"><title>Who’s Your GL Destiny? | Tung Shing 2027 | Thai GL Fan Almanac</title>
+<meta property="og:title" content="Who’s Your GL Destiny? | Tung Shing 2027 | Thai GL Fan Almanac">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Explore the Year of the Fire Goat with @hcfoo’s Thai GL fan almanac.">
+<meta property="og:image" content="/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Who’s Your GL Destiny? Tung Shing 2027 with a red and gold goat illustration">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Who’s Your GL Destiny? | Tung Shing 2027 | Thai GL Fan Almanac">
+<meta name="twitter:creator" content="@hcfoo">
+<meta name="twitter:image" content="/preview.jpg">
+<link rel="stylesheet" href="style.css"><main><header><div class="logo"><span class="seal">通勝</span><b>Fan Almanac</b></div><nav><button onclick="go('day')">Daily guide</button><a href="guide.html">Reader’s Guide</a></nav><div id="languages"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg><select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="th" lang="th">ไทย</option><option value="zh" lang="zh-CN">简体中文</option><option value="pt" lang="pt-BR">Português</option></select></div></header>
+<div class="hero"><section><div class="tag">✦ &nbsp; Thai GL edition &nbsp; · &nbsp; 丁未羊年通勝</div>
+<h1>Who’s Your<br><i>GL Destiny?</i></h1><div class="subtitle">Tung Shing 2027</div><p class="lead">Find your lunar birthday, explore your 2027 outlook and discover your Thai GL matches.</p>
+<form id="finder"><label for="dd">Your date of birth (Gregorian)</label><div class="fields"><select id="dd" required aria-label="Day"><option value="">Day</option></select><select id="mm" required aria-label="Month"><option value="">Month</option></select><select id="yy" required aria-label="Year"><option value="">Year</option></select></div>
+<button class="btn">Reveal my 2027 reading &nbsp; →</button><small id="note" role="status">Your birthday stays on this device.</small><button type="button" id="clearBirth">Clear my details</button></form></section><img src="goat.webp" alt="A goat leaping among plum blossoms in front of a vermilion sun"></div>
+<div class="tag" style="margin-bottom:10px">Or preview a sign without a birthday ↓</div><div class="strip" id="zoo"></div>
+<section class="page" hidden id="result" tabindex="-1"></section>
+<section class="page" id="day"><div class="row"><div class="tag">通勝 &nbsp; · &nbsp; Your daily guide</div><div class="picker"><button id="prev" aria-label="Previous day" onclick="step(-1)">‹</button><input type="date" aria-label="Choose a date" id="pick" min="2026-01-01" max="2028-11-30"><button id="next" aria-label="Next day" onclick="step(1)">›</button><button id="today" onclick="showToday()">Today</button></div></div><div id="leaf" aria-live="polite"></div><small>These suggestions do not predict results or improve ticket or lucky draw odds.</small></section>
+<a class="guideLink" href="guide.html">What is Tung Shing? Read the guide →</a><footer><span>Tung Shing 2027</span><span>By @hcfoo on X</span></footer><div id="toolbar"><button class="sendCard" id="openShare" data-i="share"></button></div></main>
+
+<dialog id="shareBox" aria-labelledby="shareTitle">
+<div class="row"><strong id="shareTitle">Share your card</strong><button id="exitShare" aria-label="Close">×</button></div>
+<select id="cardType" data-a="card"></select><select id="subject"></select><div class="modes"><button id="squareMode">X · Square<br>1:1</button><button id="storyMode">TikTok · Instagram Story<br>9:16</button></div>
+<img id="cardImage" alt="">
+<div class="socialActions"><button id="nativeShare" hidden>Share image</button><a id="saveImage">Save PNG</a><button id="copyText">Copy caption</button></div>
+<small role="status" id="cardStatus"></small>
+<small>On mobile, you can also press and hold the image to save it. Your birth date stays private.</small>
+<details id="captionArea"><summary>Caption</summary><textarea rows="6" id="captionText" aria-label="Caption"></textarea></details>
+</dialog><script src="translations.js"></script><script src="locale.js"></script><script src="tradition.js"></script><script src="share.js"></script><script src="calendar.js"></script><script src="pairs.js"></script><script src="app.js"></script></html>
