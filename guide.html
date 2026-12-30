@@ -1,4 +1,22 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="gl-counter" content=""><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(() => {
+  const entry = performance.getEntriesByType?.('navigation')[0]
+  if (!(entry ? entry.type === 'reload' : performance.navigation?.type === 1)) return
+  const previous = history.scrollRestoration
+  if (previous) history.scrollRestoration = 'manual'
+  if (location.hash) {
+    try { history.replaceState(history.state, '', location.pathname + location.search) } catch {}
+  }
+  window.addEventListener('pageshow', () => {
+    window.scrollTo(0, 0)
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0)
+      if (previous) history.scrollRestoration = previous
+    })
+  }, {once: true})
+})()
+</script>
 <title>Reader’s Guide | Who’s Your GL Destiny? | Tung Shing 2027 | Thai GL Fan Almanac</title>
 <meta property="og:title" content="Reader’s Guide | Who’s Your GL Destiny? | Tung Shing 2027 | Thai GL Fan Almanac">
 <meta property="og:type" content="website">
